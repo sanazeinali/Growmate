@@ -141,7 +141,7 @@ class GroupController extends Controller
 
         $this->view('groups/show', [
             'group'     => $group,
-            'members'   => $this->groups->members($group['id']),
+            'members'   => $this->membersWithTasks($group['id']),
             'goals'     => (new Goal())->allForGroup($group['id']),
             // تسک‌های هدف‌دار داخل صفحه‌ی هدف هستند
             'tasks'     => $this->prepareTasks(
@@ -152,6 +152,25 @@ class GroupController extends Controller
             'requests'  => $canManage ? $this->groups->joinRequests($group['id']) : [],
             'errors'    => $errors,
         ]);
+    }
+
+    // اعضای گروه همراه با تسک‌های سپرده‌شده و درصد پیشرفت هر نفر
+    private function membersWithTasks(int $groupId): array
+    {
+        $tasksByUser = [];
+        foreach ((new Task())->assignmentsForGroup($groupId) as $task) {
+            $tasksByUser[$task['user_id']][] = $task;
+        }
+
+        $members = $this->groups->members($groupId);
+        foreach ($members as &$member) {
+            $member['tasks'] = $tasksByUser[$member['id']] ?? [];
+            $member['total'] = count($member['tasks']);
+            $member['done'] = count(array_filter($member['tasks'], fn ($t) => $t['status'] === 'done'));
+            $member['percent'] = $member['total'] ? (int) round($member['done'] * 100 / $member['total']) : 0;
+        }
+        unset($member);
+        return $members;
     }
 
     // پیدا کردن همراه با بررسی دسترسی

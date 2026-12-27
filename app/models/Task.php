@@ -24,6 +24,15 @@ class Task extends Model
         return $this->query('SELECT * FROM tasks WHERE goal_id = ? ORDER BY id DESC', [$goalId])->fetchAll();
     }
 
+    public function assignmentsForGroup(int $groupId): array
+    {
+        return $this->query(
+            'SELECT a.user_id, t.id, t.title, t.status
+             FROM task_assignees a JOIN tasks t ON t.id = a.task_id
+             WHERE t.group_id = ? ORDER BY t.id', [$groupId]
+        )->fetchAll();
+    }
+
     public function assignedTo(int $userId): array
     {
         return $this->query(

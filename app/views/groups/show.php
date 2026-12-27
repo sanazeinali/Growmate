@@ -2,7 +2,7 @@
 <h2><?= e($group['name']) ?></h2>
 <?php require __DIR__ . '/../partials/errors.php'; ?>
 
-<h3>اعضا</h3>
+<h3>اعضا و وظایفشان</h3>
 <ul>
 <?php foreach ($members as $member): ?>
     <li>
@@ -14,6 +14,15 @@
             <button>حذف</button>
         </form>
         <?php endif; ?>
+
+        <div>
+            تعداد تسک: <?= $member['total'] ?> | انجام‌شده: <?= $member['done'] ?> | پیشرفت: <?= $member['percent'] ?>٪
+        </div>
+        <ul>
+        <?php foreach ($member['tasks'] as $task): ?>
+            <li><?= e($task['title']) ?> — <?= Task::STATUS_LABELS[$task['status']] ?></li>
+        <?php endforeach; ?>
+        </ul>
     </li>
 <?php endforeach; ?>
 </ul>
